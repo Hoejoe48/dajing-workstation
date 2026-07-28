@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大静工作台 · 博主每日作战室</title>
+<style>
+:root{
+  --bg:#f0f2f5; --card:#ffffff; --text:#2d3436; --text2:#636e72;
+  --border:#dfe6e9; --primary:#ff6b6b; --primary-light:#fff0f0;
+  --purple:#6c5ce7; --purple-light:#f0edff;
+  --green:#00b894; --green-light:#e0f8f4;
+  --orange:#e17055; --yellow:#fdcb6e; --red:#e74c3c;
+  --radius:16px; --shadow:0 2px 12px rgba(0,0,0,.06);
+  --shadow-hover:0 4px 20px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* ===== Header ===== */
+.header{background:linear-gradient(135deg,#ff6b6b 0%,#ee5a6f 50%,#6c5ce7 100%);color:#fff;padding:28px 32px 20px}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+.header-title{font-size:26px;font-weight:800;letter-spacing:1px}
+.header-title span{font-size:14px;font-weight:400;opacity:.85;margin-left:8px}
+.header-date{font-size:14px;opacity:.9;margin-top:6px}
+.header-time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats-bar{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.stat-chip{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:12px;padding:10px 18px;display:flex;align-items:center;gap:8px;font-size:14px}
+.stat-chip b{font-size:18px;font-weight:700}
+.stat-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ===== Layout ===== */
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+/* ===== Card ===== */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;transition:box-shadow .2s}
+.card:hover{box-shadow:var(--shadow-hover)}
+.card-head{padding:18px 22px 12px;display:flex;justify-content:space-between;align-items:center}
+.card-head h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-head .badge{font-size:12px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:20px}
+.card-body{padding:0 22px 22px}
+
+/* ===== Todos ===== */
+.todo-form{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.todo-form input[type=text]{flex:1;min-width:120px;padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;outline:none;transition:border-color .2s}
+.todo-form input[type=text]:focus{border-color:var(--primary)}
+.todo-form select{padding:10px 8px;border:2px solid var(--border);border-radius:10px;font-size:13px;outline:none;cursor:pointer;background:#fff}
+.todo-form button{padding:10px 20px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s,background .2s}
+.todo-form button:hover{background:#ff5252}
+.todo-form button:active{transform:scale(.96)}
+.todo-list{list-style:none}
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:6px;background:var(--bg);transition:background .2s;cursor:default}
+.todo-item:hover{background:#eef0f3}
+.todo-item.done{opacity:.5}
+.todo-item.done .todo-text{text-decoration:line-through}
+.todo-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:#fff}
+.todo-check:hover{border-color:var(--primary)}
+.todo-check.checked{background:var(--green);border-color:var(--green);color:#fff}
+.todo-check.checked::after{content:'✓';font-size:14px;font-weight:700}
+.todo-pri{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer}
+.todo-pri.p1{background:var(--red)} .todo-pri.p2{background:var(--orange)} .todo-pri.p3{background:var(--yellow);color:#664d00} .todo-pri.p4{background:var(--green)}
+.todo-text{flex:1;font-size:14px}
+.todo-cat{font-size:11px;padding:2px 8px;border-radius:12px;flex-shrink:0}
+.todo-cat.内容创作{background:var(--primary-light);color:var(--primary)}
+.todo-cat.英语学习{background:var(--purple-light);color:var(--purple)}
+.todo-cat.健身{background:var(--green-light);color:var(--green)}
+.todo-cat.其他{background:#f0f0f0;color:#666}
+.todo-del{background:none;border:none;color:#bbb;cursor:pointer;font-size:16px;padding:4px;opacity:0;transition:opacity .2s,color .2s}
+.todo-item:hover .todo-del{opacity:1}
+.todo-del:hover{color:var(--red)}
+
+/* ===== Habit Tracker ===== */
+.habit-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.habit-icon{font-size:28px;flex-shrink:0}
+.habit-info{flex:1}
+.habit-name{font-weight:600;font-size:15px}
+.habit-detail{font-size:12px;color:var(--text2);margin-top:2px}
+.habit-streak{display:flex;gap:4px;align-items:center}
+.streak-dot{width:12px;height:12px;border-radius:50%;background:#ddd;transition:background .2s}
+.streak-dot.active{background:var(--green)}
+.habit-btn{padding:8px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.habit-btn.done{background:var(--green);color:#fff}
+.habit-btn:not(.done){background:#fff;color:var(--green);border:2px solid var(--green)}
+.habit-btn:active{transform:scale(.95)}
+.gym-days{display:flex;gap:6px;margin-top:6px}
+.gym-day{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:#fff;transition:all .2s}
+.gym-day.done{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* ===== Douyin Inspiration ===== */
+.inspiration-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.insp-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.insp-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.insp-img{height:120px;background:linear-gradient(135deg,#ff6b6b,#6c5ce7);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;font-weight:700}
+.insp-img.c2{background:linear-gradient(135deg,#a29bfe,#6c5ce7)}
+.insp-img.c3{background:linear-gradient(135deg,#fd79a8,#e84393)}
+.insp-img.c4{background:linear-gradient(135deg,#00cec9,#00b894)}
+.insp-img.c5{background:linear-gradient(135deg,#fdcb6e,#e17055)}
+.insp-content{padding:16px}
+.insp-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.insp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.insp-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--primary-light);color:var(--primary)}
+.insp-points{font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.insp-points b{color:var(--text)}
+.insp-fit{background:var(--green-light);border-radius:8px;padding:8px 12px;font-size:12px;color:#006d5b;margin-bottom:8px}
+.insp-create{background:var(--purple-light);border-radius:8px;padding:8px 12px;font-size:12px;color:#4834d4}
+.insp-create b{display:block;margin-bottom:2px}
+
+/* ===== Content Review ===== */
+.review-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.review-form{grid-template-columns:1fr}}
+.review-form input,.review-form textarea{padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;outline:none;transition:border-color .2s}
+.review-form input:focus,.review-form textarea:focus{border-color:var(--primary)}
+.review-form textarea{grid-column:1/-1;resize:vertical;min-height:60px}
+.review-form button{grid-column:1/-1;padding:12px;background:var(--purple);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s}
+.review-form button:hover{background:#5849d4}
+.review-item{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.review-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.review-item-title{font-weight:700;font-size:15px}
+.review-item-date{font-size:12px;color:var(--text2)}
+.review-metrics{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.review-metric{text-align:center}
+.review-metric b{display:block;font-size:18px;color:var(--primary)}
+.review-metric span{font-size:11px;color:var(--text2)}
+.review-suggestions{background:var(--bg);border-radius:8px;padding:12px;font-size:13px}
+.review-suggestions .sug{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
+.review-suggestions .sug-icon{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.sug-icon.good{background:var(--green)} .sug-icon.bad{background:var(--orange)} .sug-icon.tip{background:var(--purple)}
+
+/* ===== Daily Inspiration ===== */
+.insp-prompt{background:linear-gradient(135deg,#fff9f9,#f9f6ff);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:transform .1s}
+.insp-prompt:hover{transform:translateX(4px)}
+.insp-prompt-num{font-size:12px;color:var(--primary);font-weight:700;margin-bottom:4px}
+.insp-prompt-text{font-size:14px;font-weight:500}
+.insp-prompt-tags{font-size:11px;color:var(--text2);margin-top:6px}
+.hashtag-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hashtag{background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:16px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+.hashtag:hover{background:var(--primary);color:#fff}
+.insp-refresh{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--text2);transition:all .2s}
+.insp-refresh:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ===== Misc ===== */
+.empty-state{text-align:center;padding:30px;color:var(--text2);font-size:14px}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);margin:18px 0 10px;text-transform:uppercase;letter-spacing:1px}
+.footer{text-align:center;padding:20px;color:var(--text2);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">大静工作台 <span>博主每日作战室</span></div>
+      <div class="header-date" id="headerDate"></div>
+    </div>
+    <div class="header-time" id="headerTime">--:--</div>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+</div>
+
+<div class="container">
+<div class="grid">
+
+<!-- ===== LEFT COLUMN ===== -->
+<div>
+  <!-- Todos -->
+  <div class="card">
+    <div class="card-head">
+      <h2>📋 每日待办</h2>
+      <span class="badge" id="todoCount">0 项</span>
+    </div>
+    <div class="card-body">
+      <div class="todo-form">
+        <input type="text" id="todoInput" placeholder="添加待办事项..." maxlength="60">
+        <select id="todoPri">
+          <option value="1">🔴 P1 紧急</option>
+          <option value="2" selected>🟠 P2 重要</option>
+          <option value="3">🟡 P3 一般</option>
+          <option value="4">🟢 P4 低优</option>
+        </select>
+        <select id="todoCat">
+          <option value="内容创作">内容创作</option>
+          <option value="英语学习">英语学习</option>
+          <option value="健身">健身</option>
+          <option value="其他" selected>其他</option>
+        </select>
+        <button onclick="addTodo()">+ 添加</button>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+  </div>
+
+  <!-- Habit Tracker -->
+  <div class="card">
+    <div class="card-head">
+      <h2>🔥 习惯打卡</h2>
+    </div>
+    <div class="card-body">
+      <!-- English -->
+      <div class="habit-row">
+        <div class="habit-icon">📚</div>
+        <div class="habit-info">
+          <div class="habit-name">英语学习 · 每日1小时</div>
+          <div class="habit-detail" id="engDetail">今日未打卡 · 连续 0 天</div>
+          <div class="habit-streak" id="engStreak"></div>
+        </div>
+        <button class="habit-btn" id="engBtn" onclick="toggleEng()">打卡</button>
+      </div>
+      <!-- Gym -->
+      <div class="habit-row">
+        <div class="habit-icon">💪</div>
+        <div class="habit-info">
+          <div class="habit-name">健身房 · 每周3次</div>
+          <div class="habit-detail" id="gymDetail">本周 0/3 次</div>
+          <div class="gym-days" id="gymDays"></div>
+        </div>
+      </div>
+      <!-- Content -->
+      <div class="habit-row">
+        <div class="habit-icon">🎬</div>
+        <div class="habit-info">
+          <div class="habit-name">内容发布 · 每日1条</div>
+          <div class="habit-detail" id="pubDetail">今日未发布</div>
+        </div>
+        <button class="habit-btn" id="pubBtn" onclick="togglePub()">已发布</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RIGHT COLUMN ===== -->
+<div>
+  <!-- Douyin Inspiration -->
+  <div class="card">
+    <div class="card-head">
+      <h2>🔥 抖音爆款灵感 · 短发赛道</h2>
+      <span class="badge">匹配你的风格</span>
+    </div>
+    <div class="card-body">
+      <div class="inspiration-grid" id="inspGrid"></div>
+    </div>
+  </div>
+
+  <!-- Content Review -->
+  <div class="card">
+    <div class="card-head">
+      <h2>📝 内容复盘</h2>
+      <span class="badge" id="reviewCount">0 条记录</span>
+    </div>
+    <div class="card-body">
+      <div class="review-form">
+        <input type="text" id="rvTitle" placeholder="内容标题">
+        <input type="date" id="rvDate">
+        <input type="number" id="rvViews" placeholder="播放量" min="0">
+        <input type="number" id="rvLikes" placeholder="点赞数" min="0">
+        <input type="number" id="rvComments" placeholder="评论数" min="0">
+        <input type="number" id="rvShares" placeholder="分享数" min="0">
+        <textarea id="rvNote" placeholder="内容描述 / 亮点 / 不足（选填）"></textarea>
+        <button onclick="addReview()">分析并保存</button>
+      </div>
+      <div class="section-title">复盘历史</div>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- Daily Inspiration -->
+  <div class="card">
+    <div class="card-head">
+      <h2>✨ 每日灵感</h2>
+      <button class="insp-refresh" onclick="refreshPrompts()">↻ 换一批</button>
+    </div>
+    <div class="card-body">
+      <div id="promptList"></div>
+      <div class="section-title">热门标签</div>
+      <div class="hashtag-list">
+        <span class="hashtag" onclick="copyTag(this)">#短发发型教程</span>
+        <span class="hashtag" onclick="copyTag(this)">#菱形脸发型</span>
+        <span class="hashtag" onclick="copyTag(this)">#发量少救星</span>
+        <span class="hashtag" onclick="copyTag(this)">#短发打理</span>
+        <span class="hashtag" onclick="copyTag(this)">#显脸小发型</span>
+        <span class="hashtag" onclick="copyTag(this)">#慵懒短发</span>
+        <span class="hashtag" onclick="copyTag(this)">#短发女生</span>
+        <span class="hashtag" onclick="copyTag(this)">#早八发型</span>
+        <span class="hashtag" onclick="copyTag(this)">#菱形脸救星</span>
+        <span class="hashtag" onclick="copyTag(this)">#法式短发</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- grid -->
+<div class="footer">大静工作台 · 数据本地保存 · 每天打开就是新的一天 💇‍♀️</div>
+</div><!-- container -->
+
+<script>
+// ========== DATA LAYER ==========
+const STORE = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem('dj_'+k))||d }catch(e){ return d } },
+  set(k,v){ localStorage.setItem('dj_'+k, JSON.stringify(v)) }
+};
+const today = ()=> new Date().toISOString().slice(0,10);
+const todayKey = ()=> new Date().toISOString().slice(0,10);
+
+// ========== TIME & DATE ==========
+function updateTime(){
+  const now = new Date();
+  const days = ['日','一','二','三','四','五','六'];
+  document.getElementById('headerDate').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${days[now.getDay()]}`;
+  document.getElementById('headerTime').textContent =
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+}
+setInterval(updateTime,1000); updateTime();
+
+// ========== TODOS ==========
+let todos = STORE.get('todos', []);
+let todoIdCounter = STORE.get('todoId', 1);
+
+function addTodo(){
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const pri = parseInt(document.getElementById('todoPri').value);
+  const cat = document.getElementById('todoCat').value;
+  todos.push({id:todoIdCounter++, text, pri, cat, done:false, date:today()});
+  input.value='';
+  STORE.set('todos',todos); STORE.set('todoId',todoIdCounter);
+  renderTodos(); renderStats();
+}
+
+function toggleTodo(id){
+  const t = todos.find(t=>t.id===id);
+  if(t){ t.done=!t.done; STORE.set('todos',todos); renderTodos(); renderStats(); }
+}
+function delTodo(id){
+  todos = todos.filter(t=>t.id!==id);
+  STORE.set('todos',todos); renderTodos(); renderStats();
+}
+function cyclePri(id){
+  const t = todos.find(t=>t.id===id);
+  if(t){ t.pri = t.pri>=4?1:t.pri+1; STORE.set('todos',todos); renderTodos(); }
+}
+
+function renderTodos(){
+  const list = document.getElementById('todoList');
+  const todayTodos = todos.filter(t=>t.date===today());
+  // Also show undated recurring ones
+  const show = todos.filter(t=>!t.date || t.date===today());
+  if(show.length===0){
+    list.innerHTML = '<div class="empty-state">暂无待办，添加一个开始今天 🔼</div>';
+  } else {
+    show.sort((a,b)=>a.pri-b.pri);
+    list.innerHTML = show.map(t=>`
+      <li class="todo-item ${t.done?'done':''}">
+        <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})"></div>
+        <div class="todo-pri p${t.pri}" onclick="cyclePri(${t.id})" title="点击切换优先级">P${t.pri}</div>
+        <span class="todo-text">${esc(t.text)}</span>
+        <span class="todo-cat ${t.cat}">${t.cat}</span>
+        <button class="todo-del" onclick="delTodo(${t.id})">✕</button>
+      </li>`).join('');
+  }
+  const pending = show.filter(t=>!t.done).length;
+  document.getElementById('todoCount').textContent = `${pending} 项待完成`;
+}
+
+// ========== HABITS ==========
+let habits = STORE.get('habits', {eng:{streak:0,lastDate:null,history:[]}, gym:{week:null,days:[]}, pub:{lastDate:null,count:0}});
+
+function toggleEng(){
+  const todayStr = today();
+  if(habits.eng.lastDate === todayStr){
+    habits.eng.lastDate = null;
+    habits.eng.streak = Math.max(0, habits.eng.streak-1);
+  } else {
+    // Check if yesterday was last - maintain streak
+    const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+    if(habits.eng.lastDate === yesterday){
+      habits.eng.streak++;
+    } else {
+      habits.eng.streak = 1;
+    }
+    habits.eng.lastDate = todayStr;
+    habits.eng.history.push(todayStr);
+  }
+  STORE.set('habits',habits); renderHabits(); renderStats();
+}
+
+function toggleGym(dayIdx){
+  const weekStart = getWeekStart();
+  if(habits.gym.week !== weekStart){
+    habits.gym.week = weekStart; habits.gym.days = [];
+  }
+  const idx = habits.gym.days.indexOf(dayIdx);
+  if(idx>=0){ habits.gym.days.splice(idx,1) } else { habits.gym.days.push(dayIdx) }
+  STORE.set('habits',habits); renderHabits(); renderStats();
+}
+
+function togglePub(){
+  const todayStr = today();
+  if(habits.pub.lastDate === todayStr){
+    habits.pub.lastDate = null;
+  } else {
+    habits.pub.lastDate = todayStr;
+    habits.pub.count++;
+  }
+  STORE.set('habits',habits); renderHabits(); renderStats();
+}
+
+function getWeekStart(){
+  const d = new Date();
+  const day = d.getDay()||7;
+  d.setDate(d.getDate()-day+1);
+  return d.toISOString().slice(0,10);
+}
+
+function renderHabits(){
+  // English
+  const engDone = habits.eng.lastDate === today();
+  const btn = document.getElementById('engBtn');
+  btn.textContent = engDone ? '✓ 已打卡' : '打卡';
+  btn.classList.toggle('done', engDone);
+  document.getElementById('engDetail').textContent =
+    `${engDone?'今日已打卡':'今日未打卡'} · 连续 ${habits.eng.streak} 天`;
+  const streakDots = document.getElementById('engStreak');
+  const last7 = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(Date.now()-i*86400000).toISOString().slice(0,10);
+    last7.push(`<div class="streak-dot ${habits.eng.history.includes(d)?'active':''}" title="${d}"></div>`);
+  }
+  streakDots.innerHTML = last7.join('');
+
+  // Gym
+  const weekStart = getWeekStart();
+  if(habits.gym.week !== weekStart){ habits.gym.week = weekStart; habits.gym.days = []; }
+  const gymCount = habits.gym.days.length;
+  document.getElementById('gymDetail').textContent = `本周 ${gymCount}/3 次`;
+  const dayNames = ['一','二','三','四','五','六','日'];
+  document.getElementById('gymDays').innerHTML = dayNames.map((n,i)=>
+    `<div class="gym-day ${habits.gym.days.includes(i)?'done':''}" onclick="toggleGym(${i})">${n}</div>`
+  ).join('');
+
+  // Publish
+  const pubDone = habits.pub.lastDate === today();
+  const pubBtn = document.getElementById('pubBtn');
+  pubBtn.textContent = pubDone ? '✓ 已发布' : '已发布';
+  pubBtn.classList.toggle('done', pubDone);
+  document.getElementById('pubDetail').textContent =
+    `${pubDone?'今日已发布':'今日未发布'} · 累计 ${habits.pub.count} 条`;
+}
+
+// ========== DOUYIN INSPIRATION ==========
+const inspData = [
+  {
+    title:'慵懒外翘短发（翘翘头）',
+    cls:'c1',
+    tags:['菱形脸救星','发量少福音','早八懒人'],
+    points:'发尾<b>层次感三连翘</b>，后脑勺弧度饱满显头圆。冷茶色自带柔焦滤镜，八字刘海+耳侧碎发。打理：吹发反向翻着吹，半干抹护发精油抓纹理，直板夹3秒卷发尾。',
+    fit:'菱形脸视觉折叠棱角 + 发量少蓬松度拉满 + 乱翘都是精心设计感',
+    create:'拍"睡醒抓两下就出门"的慵懒教程，重点展示发尾外翘弧度的前后对比。标题钩子：菱形脸发量少女生，这个发型谁剪谁好看！'
+  },
+  {
+    title:'碎卷狼尾短发',
+    cls:'c2',
+    tags:['菱形脸首选','遮颧骨','显发量'],
+    points:'长度到下巴下方3-5cm，外层剪碎做<b>小卷</b>，内层留长形成隐形狼尾。配八字碎刘海，脸颊碎卷盖住突出颧骨和下颌线。不用天天吹，弹力素抓一抓自然成型。',
+    fit:'方脸/菱形脸首选款 · 小碎卷蓬松度翻倍 · 遮颧骨显脸小一圈',
+    create:'"菱形脸救星发型"对比视频：剪发前后的脸型变化。重点拍颧骨和下颌线的修饰效果，用遮脸手势引导对比。'
+  },
+  {
+    title:'法式短波波',
+    cls:'c3',
+    tags:['发量少救星','空气感','懒人打理'],
+    points:'长度到下巴以上2cm，发尾烫<b>自然内扣小弧度</b>，头顶内层剪隐形层次。风吹过有轻微摆动，比直发显蓬松。打理：倒吹头顶3秒，发尾抹精油手抓两下。',
+    fit:'发量少安全牌 · 蓬松不贴头皮 · 圆脸方脸都适合',
+    create:'"发量少女生的短发公式"教程：倒吹头顶+发尾精油打理。拍出贴头皮vs蓬松的对比，制造反差感。标题：发量少别怕剪短发，这招让你发量翻倍！'
+  },
+  {
+    title:'精灵超短发',
+    cls:'c4',
+    tags:['菱形脸本命','露耳设计','拉长脸型'],
+    points:'耳上3cm+露耳设计，重点修剪<b>尖型鬓角</b>。视觉拉长脸部线条，搭配灰紫色挑染超吸睛。适合喜欢利落风格的女生。',
+    fit:'菱形脸本命发型 · 视觉拉长脸部线条 · 个性十足',
+    create:'"菱形脸本命短发"变装视频：长发/普通短发→精灵短发的换头级变化。搭配灰紫色挑染特写，BGM选反差感强的音乐。'
+  },
+  {
+    title:'韩系锁骨发',
+    cls:'c5',
+    tags:['发尾外翻','层次碎剪','胎毛刘海'],
+    points:'发尾<b>外翻+层次碎剪</b>，长度卡锁骨，视觉重心上移秒变瓜子脸。搭配胎毛刘海遮发际线，扁头垫高颅顶。半干时抹泡沫发蜡吹出氛围感。',
+    fit:'方圆脸天菜 · 视觉重心上移 · 新手友好容错率高',
+    create:'"早八懒人短发打理"教程：3分钟出门造型全流程。拍睡醒乱糟糟→3分钟搞定的过程，重点展示发尾外翻弧度。标题：早八人必看！短发3分钟出门教程。'
+  }
+];
+
+function renderInsp(){
+  document.getElementById('inspGrid').innerHTML = inspData.map(c=>`
+    <div class="insp-card">
+      <div class="insp-img ${c.cls}">${c.title.slice(0,2)}</div>
+      <div class="insp-content">
+        <div class="insp-title">${c.title}</div>
+        <div class="insp-tags">${c.tags.map(t=>`<span class="insp-tag">${t}</span>`).join('')}</div>
+        <div class="insp-points">${c.points}</div>
+        <div class="insp-fit">✅ ${c.fit}</div>
+        <div class="insp-create"><b>🎬 二次创作思路</b>${c.create}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ========== CONTENT REVIEW ==========
+let reviews = STORE.get('reviews', []);
+
+function addReview(){
+  const title = document.getElementById('rvTitle').value.trim();
+  if(!title){ alert('请输入内容标题'); return; }
+  const r = {
+    id: Date.now(),
+    title,
+    date: document.getElementById('rvDate').value || today(),
+    views: +document.getElementById('rvViews').value || 0,
+    likes: +document.getElementById('rvLikes').value || 0,
+    comments: +document.getElementById('rvComments').value || 0,
+    shares: +document.getElementById('rvShares').value || 0,
+    note: document.getElementById('rvNote').value.trim(),
+    suggestions: generateSuggestions(
+      +document.getElementById('rvViews').value||0,
+      +document.getElementById('rvLikes').value||0,
+      +document.getElementById('rvComments').value||0,
+      +document.getElementById('rvShares').value||0
+    )
+  };
+  reviews.unshift(r);
+  STORE.set('reviews',reviews);
+  // Clear form
+  ['rvTitle','rvViews','rvLikes','rvComments','rvShares','rvNote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rvDate').value = today();
+  renderReviews(); renderStats();
+}
+
+function generateSuggestions(views, likes, comments, shares){
+  const engRate = views>0 ? ((likes+comments+shares)/views*100) : 0;
+  const likeRate = views>0 ? (likes/views*100) : 0;
+  const commentRate = views>0 ? (comments/views*100) : 0;
+  const shareRate = views>0 ? (shares/views*100) : 0;
+  const sugs = [];
+
+  // Engagement rate
+  if(engRate >= 8){
+    sugs.push({type:'good',text:`互动率 ${engRate.toFixed(1)}%，表现优秀！这条内容击中了用户痛点，可以做成系列内容，延续这个选题方向。`});
+  } else if(engRate >= 4){
+    sugs.push({type:'tip',text:`互动率 ${engRate.toFixed(1)}%，中规中矩。尝试在视频前3秒设置更强钩子，比如"菱形脸女生必看"或"发量少也能剪的短发"。`});
+  } else {
+    sugs.push({type:'bad',text:`互动率 ${engRate.toFixed(1)}%，偏低。检查：①封面是否够吸引 ②标题是否有痛点关键词 ③前3秒是否留住了人。建议下次用对比类或测试类选题。`});
+  }
+
+  // Comment rate
+  if(commentRate < 0.5 && views > 100){
+    sugs.push({type:'tip',text:'评论偏少。结尾加一个互动问题，如"你是菱形脸还是圆脸？评论区告诉我"，或者"这个发型你最想试哪个？"。'});
+  } else if(commentRate >= 1.5){
+    sugs.push({type:'good',text:'评论互动很好！说明内容引发了讨论。可以把评论里的高频问题做成下一期选题。'});
+  }
+
+  // Share rate
+  if(shareRate >= 1){
+    sugs.push({type:'good',text:`分享率 ${shareRate.toFixed(1)}%，用户愿意转发！这类实用教程是涨粉利器，多做"干货型"内容。`});
+  }
+
+  // Like rate
+  if(likeRate < 2 && views > 200){
+    sugs.push({type:'bad',text:'点赞率偏低。可能内容不够"惊艳"或缺少情绪价值。试试加入"换头级"前后对比，或者用更有感染力的BGM。'});
+  }
+
+  // Always add a forward-looking tip
+  const tips = [
+    '下次尝试在黄金时段（12:00-13:00 或 19:00-21:00）发布，观察流量变化。',
+    '结合当前热门BGM发布，蹭一波流量池。',
+    '在评论区置顶一条互动引导，提升评论率。',
+    '尝试拍一条同系列的"进阶版"，趁热打铁。',
+    '用这条数据的封面风格做A/B测试，找到点击率最高的封面公式。'
+  ];
+  sugs.push({type:'tip',text:'💡 下一步优化：' + tips[Math.floor(Math.random()*tips.length)]});
+
+  return sugs;
+}
+
+function renderReviews(){
+  const list = document.getElementById('reviewList');
+  if(reviews.length===0){
+    list.innerHTML = '<div class="empty-state">还没有复盘记录，发布后填入数据即可自动分析 🔍</div>';
+  } else {
+    list.innerHTML = reviews.map(r=>{
+      const engRate = r.views>0 ? ((r.likes+r.comments+r.shares)/r.views*100).toFixed(1) : '0.0';
+      return `
+      <div class="review-item">
+        <div class="review-item-head">
+          <span class="review-item-title">${esc(r.title)}</span>
+          <span class="review-item-date">${r.date}</span>
+        </div>
+        <div class="review-metrics">
+          <div class="review-metric"><b>${fmt(r.views)}</b><span>播放</span></div>
+          <div class="review-metric"><b>${fmt(r.likes)}</b><span>点赞</span></div>
+          <div class="review-metric"><b>${fmt(r.comments)}</b><span>评论</span></div>
+          <div class="review-metric"><b>${fmt(r.shares)}</b><span>分享</span></div>
+          <div class="review-metric"><b>${engRate}%</b><span>互动率</span></div>
+        </div>
+        ${r.note?`<div style="font-size:13px;color:var(--text2);margin-bottom:10px">📝 ${esc(r.note)}</div>`:''}
+        <div class="review-suggestions">
+          ${r.suggestions.map(s=>`
+            <div class="sug">
+              <div class="sug-icon ${s.type}">${s.type==='good'?'✓':s.type==='bad'?'!':'💡'}</div>
+              <div>${s.text}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('reviewCount').textContent = `${reviews.length} 条记录`;
+}
+
+// ========== DAILY PROMPTS ==========
+const allPrompts = [
+  {text:'拍一个"发量少怎么吹出蓬松感"的30秒教程，倒吹头顶+发尾精油',tags:'#发量少救星 #短发打理'},
+  {text:'菱形脸选刘海的3个雷区，你踩了几个？盘点类视频',tags:'#菱形脸发型 #避雷指南'},
+  {text:'发尾外翘vs内扣，哪种更适合菱形脸？对比拍一期',tags:'#菱形脸救星 #短发对比'},
+  {text:'3款适合发量少的短发，你最适合哪款？测试类互动视频',tags:'#发量少 #短发推荐'},
+  {text:'短发打理神器推荐：直板夹/卷发棒/泡沫发蜡怎么选？好物分享',tags:'#短发打理 #好物推荐'},
+  {text:'"睡醒就能出门"的慵懒短发教程，展示从乱到好的过程',tags:'#早八发型 #慵懒短发'},
+  {text:'菱形脸发型避雷：这3款短发千万别剪！反面教材+正确推荐',tags:'#菱形脸 #避雷'},
+  {text:'同一个发型3种打理方式，展示短发的多变可能性',tags:'#短发打理 #一发三梳'},
+  {text:'粉丝投稿改造：根据脸型和发量定制短发方案',tags:'#粉丝投稿 #发型改造'},
+  {text:'发量少女生剪短发前必问自己的5个问题',tags:'#发量少 #剪短发前必看'},
+  {text:'冷茶色/蜜茶棕/灰紫色，短发染什么色最显白？',tags:'#短发染色 #显白'},
+  {text:'拍一条"我的短发进化史"，从长发到短发的换头记录',tags:'#短发进化 #变美记录'},
+  {text:'教你用直板夹3秒卷出慵懒外翘发尾，手残党也能学会',tags:'#短发教程 #直板夹'},
+  {text:'菱形脸+发量少的双重难题，这个发型一次性解决',tags:'#菱形脸 #发量少'},
+  {text:'秋冬短发造型指南：帽子/围巾搭配不压塌发型',tags:'#秋冬发型 #短发搭配'}
+];
+
+function renderPrompts(){
+  const shown = STORE.get('promptIdx', 0);
+  const picks = [];
+  for(let i=0;i<5;i++){
+    picks.push(allPrompts[(shown+i) % allPrompts.length]);
+  }
+  document.getElementById('promptList').innerHTML = picks.map((p,i)=>
+    `<div class="insp-prompt" onclick="copyPrompt(this)">
+      <div class="insp-prompt-num">灵感 ${String(i+1).padStart(2,'0')}</div>
+      <div class="insp-prompt-text">${p.text}</div>
+      <div class="insp-prompt-tags">${p.tags}</div>
+    </div>`).join('');
+}
+
+function refreshPrompts(){
+  let idx = STORE.get('promptIdx',0);
+  idx = (idx+5) % allPrompts.length;
+  STORE.set('promptIdx',idx);
+  renderPrompts();
+}
+
+function copyPrompt(el){
+  const text = el.querySelector('.insp-prompt-text').textContent;
+  navigator.clipboard?.writeText(text).then(()=>{ el.style.borderColor='var(--green)'; setTimeout(()=>el.style.borderColor='',1000); });
+}
+function copyTag(el){
+  navigator.clipboard?.writeText(el.textContent);
+  el.style.background='var(--green)'; el.style.color='#fff';
+  setTimeout(()=>{ el.style.background=''; el.style.color=''; },800);
+}
+
+// ========== STATS ==========
+function renderStats(){
+  const todayStr = today();
+  const weekStart = getWeekStart();
+  if(habits.gym.week !== weekStart){ habits.gym.week = weekStart; habits.gym.days = []; }
+  const pending = todos.filter(t=>!t.done && (!t.date || t.date===todayStr)).length;
+  const engDone = habits.eng.lastDate === todayStr;
+  const gymDone = habits.gym.days.length;
+  const pubDone = habits.pub.lastDate === todayStr;
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-chip"><span class="stat-dot" style="background:${pending>0?'#fdcb6e':'#00b894'}"></span>待办 <b>${pending}</b></div>
+    <div class="stat-chip"><span class="stat-dot" style="background:${engDone?'#00b894':'#ff6b6b'}"></span>英语 <b>${engDone?'✓':'未打卡'}</b></div>
+    <div class="stat-chip"><span class="stat-dot" style="background:${gymDone>=3?'#00b894':gymDone>0?'#fdcb6e':'#ff6b6b'}"></span>健身 <b>${gymDone}/3</b></div>
+    <div class="stat-chip"><span class="stat-dot" style="background:${pubDone?'#00b894':'#ff6b6b'}"></span>发布 <b>${pubDone?'✓':'待发'}</b></div>
+    <div class="stat-chip"><span class="stat-dot" style="background:#6c5ce7"></span>复盘 <b>${reviews.length}</b></div>
+  `;
+}
+
+// ========== UTILS ==========
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function fmt(n){ return n>=10000 ? (n/10000).toFixed(1)+'w' : n.toString() }
+
+// ========== INIT ==========
+function init(){
+  // Set default date
+  document.getElementById('rvDate').value = today();
+
+  // Seed default todos on first run
+  if(todos.length === 0){
+    todos = [
+      {id:1, text:'英语学习 1小时（口语练习）', pri:1, cat:'英语学习', done:false, date:''},
+      {id:2, text:'健身房训练', pri:2, cat:'健身', done:false, date:''},
+      {id:3, text:'发布1条抖音内容', pri:1, cat:'内容创作', done:false, date:''},
+      {id:4, text:'浏览抖音爆款找灵感', pri:3, cat:'内容创作', done:false, date:''},
+    ];
+    todoIdCounter = 5;
+    STORE.set('todos',todos); STORE.set('todoId',todoIdCounter);
+  }
+
+  renderTodos();
+  renderHabits();
+  renderInsp();
+  renderReviews();
+  renderPrompts();
+  renderStats();
+
+  // Enter key to add todo
+  document.getElementById('todoInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter') addTodo();
+  });
+}
+init();
+</script>
+</body>
+</html>
